@@ -1,0 +1,25 @@
+# Secrets and environment
+.env
+.env.*
+!.env.example
+
+# SQLite databases and backups
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+
+# Ruby / Bundler
+.bundle/
+vendor/bundle/
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/
