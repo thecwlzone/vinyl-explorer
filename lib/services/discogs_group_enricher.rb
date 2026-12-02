@@ -50,7 +50,7 @@ class DiscogsGroupEnricher
       # Count the group's collection releases.
       result[:release_links] = @database.get_first_value(
         "SELECT COUNT(*) FROM release_groups WHERE group_id = ?",
-        [group_id]
+        [ group_id ]
       )
     end
 
@@ -84,7 +84,7 @@ class DiscogsGroupEnricher
   def find_or_create_group(profile)
     existing = @database.get_first_row(
       "SELECT id FROM groups WHERE discogs_artist_id = ?",
-      [profile["id"]]
+      [ profile["id"] ]
     )
 
     return existing["id"] if existing
@@ -94,20 +94,20 @@ class DiscogsGroupEnricher
         SELECT id FROM groups
         WHERE discogs_artist_id IS NULL AND name = ?
       SQL
-      [profile["name"]]
+      [ profile["name"] ]
     )
 
     if existing
       @database.execute(
         "UPDATE groups SET discogs_artist_id = ? WHERE id = ?",
-        [profile["id"], existing["id"]]
+        [ profile["id"], existing["id"] ]
       )
       return existing["id"]
     end
 
     @database.execute(
       "INSERT INTO groups (discogs_artist_id, name) VALUES (?, ?)",
-      [profile["id"], profile["name"]]
+      [ profile["id"], profile["name"] ]
     )
 
     @database.last_insert_row_id
@@ -116,7 +116,7 @@ class DiscogsGroupEnricher
   def migrate_existing_artist(group_name, group_id)
     existing = @database.get_first_row(
       "SELECT id FROM artists WHERE name = ?",
-      [group_name]
+      [ group_name ]
     )
 
     return unless existing
@@ -125,12 +125,12 @@ class DiscogsGroupEnricher
 
     credit_count = @database.get_first_value(
       "SELECT COUNT(*) FROM credits WHERE artist_id = ?",
-      [artist_id]
+      [ artist_id ]
     )
 
     membership_count = @database.get_first_value(
       "SELECT COUNT(*) FROM group_members WHERE artist_id = ?",
-      [artist_id]
+      [ artist_id ]
     )
 
     if credit_count.positive? || membership_count.positive?
@@ -139,7 +139,7 @@ class DiscogsGroupEnricher
 
     links = @database.execute(
       "SELECT release_id, role FROM release_artists WHERE artist_id = ?",
-      [artist_id]
+      [ artist_id ]
     )
 
     links.each do |link|
@@ -149,18 +149,18 @@ class DiscogsGroupEnricher
             (release_id, group_id, role)
           VALUES (?, ?, ?)
         SQL
-        [link["release_id"], group_id, link["role"]]
+        [ link["release_id"], group_id, link["role"] ]
       )
     end
 
     @database.execute(
       "DELETE FROM release_artists WHERE artist_id = ?",
-      [artist_id]
+      [ artist_id ]
     )
 
     @database.execute(
       "DELETE FROM artists WHERE id = ?",
-      [artist_id]
+      [ artist_id ]
     )
   end
 
@@ -172,7 +172,7 @@ class DiscogsGroupEnricher
 
     existing = @database.get_first_row(
       "SELECT id FROM artists WHERE discogs_artist_id = ?",
-      [discogs_artist_id]
+      [ discogs_artist_id ]
     )
 
     return existing["id"] if existing
@@ -182,20 +182,20 @@ class DiscogsGroupEnricher
         SELECT id FROM artists
         WHERE discogs_artist_id IS NULL AND name = ?
       SQL
-      [artist_name]
+      [ artist_name ]
     )
 
     if existing
       @database.execute(
         "UPDATE artists SET discogs_artist_id = ? WHERE id = ?",
-        [discogs_artist_id, existing["id"]]
+        [ discogs_artist_id, existing["id"] ]
       )
       return existing["id"]
     end
 
     @database.execute(
       "INSERT INTO artists (discogs_artist_id, name) VALUES (?, ?)",
-      [discogs_artist_id, artist_name]
+      [ discogs_artist_id, artist_name ]
     )
 
     @database.last_insert_row_id

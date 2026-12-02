@@ -93,10 +93,10 @@ RSpec.describe DiscogsReleaseEnricher do
         { "name" => "Example Records", "catno" => "EX-123" }
       ],
       "formats" => [
-        { "name" => "Vinyl", "descriptions" => ["LP", "Album"] }
+        { "name" => "Vinyl", "descriptions" => [ "LP", "Album" ] }
       ],
-      "genres" => ["Rock", "Blues"],
-      "styles" => ["Blues Rock"],
+      "genres" => [ "Rock", "Blues" ],
+      "styles" => [ "Blues Rock" ],
       "artists" => [
         { "id" => 501, "name" => "Example Artist" }
       ],
@@ -125,7 +125,7 @@ RSpec.describe DiscogsReleaseEnricher do
         INSERT INTO credits (release_id, credited_name, role)
         VALUES (?, ?, ?)
       SQL
-      [1, credited_name, role]
+      [ 1, credited_name, role ]
     )
   end
 
@@ -152,7 +152,7 @@ RSpec.describe DiscogsReleaseEnricher do
       expect(result).to include(
         discogs_release_id: 1001,
         title: "Updated Album",
-        artists: ["Example Artist"],
+        artists: [ "Example Artist" ],
         release_credits: 0,
         track_credits: 0
       )
@@ -179,7 +179,7 @@ RSpec.describe DiscogsReleaseEnricher do
     it "associates an existing group instead of creating an artist" do
       @database.execute(
         "INSERT INTO groups (id, discogs_artist_id, name) VALUES (?, ?, ?)",
-        [1, 501, "Example Artist"]
+        [ 1, 501, "Example Artist" ]
       )
 
       @enricher.enrich(1001)
@@ -299,7 +299,7 @@ RSpec.describe DiscogsReleaseEnricher do
     it "reuses an existing artist and updates its Discogs ID" do
       @database.execute(
         "INSERT INTO artists (name) VALUES (?)",
-        ["Example Artist"]
+        [ "Example Artist" ]
       )
 
       original_id = @database.last_insert_row_id
@@ -308,7 +308,7 @@ RSpec.describe DiscogsReleaseEnricher do
 
       artist = @database.get_first_row(
         "SELECT * FROM artists WHERE name = ?",
-        ["Example Artist"]
+        [ "Example Artist" ]
       )
 
       expect(artist["id"]).to eq(original_id)

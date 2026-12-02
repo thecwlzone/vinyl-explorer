@@ -57,12 +57,12 @@ RSpec.describe DiscogsGroupDiscovery do
   def add_release(release_id)
     @database.execute(
       "INSERT INTO releases (id, discogs_release_id) VALUES (?, ?)",
-      [release_id, release_id + 1000]
+      [ release_id, release_id + 1000 ]
     )
 
     @database.execute(
       "INSERT INTO collection_items (release_id) VALUES (?)",
-      [release_id]
+      [ release_id ]
     )
   end
 
@@ -107,14 +107,14 @@ RSpec.describe DiscogsGroupDiscovery do
       add_release(2)
 
       allow(@discovery).to receive(:fetch_resource) do |resource, id|
-        case [resource, id]
-        when ["releases", 1001], ["releases", 1002]
+        case [ resource, id ]
+        when [ "releases", 1001 ], [ "releases", 1002 ]
           {
             "artists" => [
               { "id" => 500, "name" => "Example Band" }
             ]
           }
-        when ["artists", 500]
+        when [ "artists", 500 ]
           {
             "id" => 500,
             "name" => "Example Band",
@@ -212,7 +212,7 @@ RSpec.describe DiscogsGroupDiscovery do
 
       @database.execute(
         "INSERT INTO groups (discogs_artist_id, name) VALUES (?, ?)",
-        [500, "Example Band"]
+        [ 500, "Example Band" ]
       )
 
       allow(@discovery).to receive(:fetch_resource)
@@ -246,17 +246,17 @@ RSpec.describe DiscogsGroupDiscovery do
       add_release(1)
 
       allow(@discovery).to receive(:fetch_resource) do |resource, id|
-        case [resource, id]
-        when ["releases", 1001]
+        case [ resource, id ]
+        when [ "releases", 1001 ]
           {
             "artists" => [
               { "id" => 700, "name" => "Unavailable Artist" },
               { "id" => 500, "name" => "Example Band" }
             ]
           }
-        when ["artists", 700]
+        when [ "artists", 700 ]
           raise "HTTP 404"
-        when ["artists", 500]
+        when [ "artists", 500 ]
           {
             "id" => 500,
             "name" => "Example Band",

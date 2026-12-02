@@ -104,7 +104,7 @@ class DiscogsCsvImporter
         )
         VALUES (?, ?, ?)
       SQL
-      [release_id, artist_id, "Primary artist"]
+      [ release_id, artist_id, "Primary artist" ]
     )
   end
 
@@ -201,7 +201,7 @@ class DiscogsCsvImporter
             notes = ?
         WHERE id = ?
       SQL
-      collection_values(row, source_key, release_id) + [item_id]
+      collection_values(row, source_key, release_id) + [ item_id ]
     )
   end
 

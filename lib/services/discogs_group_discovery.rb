@@ -92,7 +92,7 @@ class DiscogsGroupDiscovery
   def release_artists(release_id)
     cached = @database.get_first_row(
       "SELECT artists_json FROM discogs_release_profiles WHERE discogs_release_id = ?",
-      [release_id]
+      [ release_id ]
     )
 
     return JSON.parse(cached["artists_json"]) if cached
@@ -106,7 +106,7 @@ class DiscogsGroupDiscovery
           (discogs_release_id, artists_json, checked_at)
         VALUES (?, ?, ?)
       SQL
-      [release_id, JSON.generate(artists), Time.now.utc.iso8601]
+      [ release_id, JSON.generate(artists), Time.now.utc.iso8601 ]
     )
 
     artists
@@ -115,7 +115,7 @@ class DiscogsGroupDiscovery
   def artist_profile(artist_id, results)
     cached = @database.get_first_row(
       "SELECT name, members_json FROM discogs_artist_profiles WHERE discogs_artist_id = ?",
-      [artist_id]
+      [ artist_id ]
     )
 
     if cached
@@ -151,7 +151,7 @@ class DiscogsGroupDiscovery
   def group_already_enriched?(discogs_artist_id)
     !@database.get_first_value(
       "SELECT id FROM groups WHERE discogs_artist_id = ?",
-      [discogs_artist_id]
+      [ discogs_artist_id ]
     ).nil?
   end
 

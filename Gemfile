@@ -2,13 +2,14 @@
 
 source "https://rubygems.org"
 
-gem "sinatra"
-gem "sqlite3"
+gem "csv"
 gem "puma"
 gem "rackup"
-gem "csv"
+gem "sinatra"
+gem "sqlite3"
 
 group :development, :test do
-  gem "rspec"
   gem "rack-test"
+  gem "rspec"
+  gem "rubocop-rails-omakase", require: false
 end

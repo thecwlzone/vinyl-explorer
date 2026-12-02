@@ -14,7 +14,7 @@ class DiscogsReleaseEnricher
   def enrich(discogs_release_id)
     local_release = @database.get_first_row(
       "SELECT id FROM releases WHERE discogs_release_id = ?",
-      [discogs_release_id]
+      [ discogs_release_id ]
     )
 
     raise "Local release not found: #{discogs_release_id}" unless local_release
@@ -97,57 +97,57 @@ class DiscogsReleaseEnricher
           error_message = excluded.error_message,
           updated_at = excluded.updated_at
       SQL
-      [release_id, status, enriched_at, error_message, now]
+      [ release_id, status, enriched_at, error_message, now ]
     )
   end
 
-def fetch_release(discogs_release_id)
-  uri = URI("https://api.discogs.com/releases/#{discogs_release_id}")
+  def fetch_release(discogs_release_id)
+    uri = URI("https://api.discogs.com/releases/#{discogs_release_id}")
 
-  max_retries = 5
-  attempt = 0
+    max_retries = 5
+    attempt = 0
 
-  loop do
-    request = Net::HTTP::Get.new(uri)
-    request["User-Agent"] = "VinylExplorer/1.0"
-    request["Accept"] = "application/json"
-    request["Authorization"] = "Discogs token=#{@token}" if @token
+    loop do
+      request = Net::HTTP::Get.new(uri)
+      request["User-Agent"] = "VinylExplorer/1.0"
+      request["Accept"] = "application/json"
+      request["Authorization"] = "Discogs token=#{@token}" if @token
 
-    response = Net::HTTP.start(
-      uri.hostname,
-      uri.port,
-      use_ssl: true,
-      open_timeout: 10,
-      read_timeout: 30
-    ) do |http|
-      http.request(request)
+      response = Net::HTTP.start(
+        uri.hostname,
+        uri.port,
+        use_ssl: true,
+        open_timeout: 10,
+        read_timeout: 30
+      ) do |http|
+        http.request(request)
+      end
+
+      if response.is_a?(Net::HTTPSuccess)
+        return JSON.parse(response.body)
+      end
+
+      retryable = response.code == "429" || response.code.start_with?("5")
+
+      unless retryable && attempt < max_retries
+        raise "Discogs API error: HTTP #{response.code} — #{response.body}"
+      end
+
+      retry_after = response["Retry-After"]
+      delay = retry_after ? retry_after.to_i : 2**(attempt + 1)
+
+      attempt += 1
+
+      puts "Discogs API returned HTTP #{response.code}. " \
+           "Retry #{attempt}/#{max_retries} in #{delay} seconds."
+
+      sleep delay
     end
-
-    if response.is_a?(Net::HTTPSuccess)
-      return JSON.parse(response.body)
-    end
-
-    retryable = response.code == "429" || response.code.start_with?("5")
-
-    unless retryable && attempt < max_retries
-      raise "Discogs API error: HTTP #{response.code} — #{response.body}"
-    end
-
-    retry_after = response["Retry-After"]
-    delay = retry_after ? retry_after.to_i : 2**(attempt + 1)
-
-    attempt += 1
-
-    puts "Discogs API returned HTTP #{response.code}. " \
-         "Retry #{attempt}/#{max_retries} in #{delay} seconds."
-
-    sleep delay
   end
-end
 
   def release_formats(release)
     (release["formats"] || []).map do |format|
-      ([format["name"]] + (format["descriptions"] || [])).compact.join(", ")
+      ([ format["name"] ] + (format["descriptions"] || [])).compact.join(", ")
     end.join("; ")
   end
 
@@ -156,7 +156,7 @@ end
       group = if artist["id"]
         @database.get_first_row(
           "SELECT id FROM groups WHERE discogs_artist_id = ?",
-          [artist["id"]]
+          [ artist["id"] ]
         )
       end
 
@@ -167,7 +167,7 @@ end
               (release_id, group_id, role)
             VALUES (?, ?, ?)
           SQL
-          [release_id, group["id"], "Primary artist"]
+          [ release_id, group["id"], "Primary artist" ]
         )
         next
       end
@@ -181,7 +181,7 @@ end
             (release_id, artist_id, role)
           VALUES (?, ?, ?)
         SQL
-        [release_id, artist_id, "Primary artist"]
+        [ release_id, artist_id, "Primary artist" ]
       )
     end
   end
@@ -190,7 +190,7 @@ end
     # Replace the previous API-imported credit snapshot.
     @database.execute(
       "DELETE FROM credits WHERE release_id = ?",
-      [release_id]
+      [ release_id ]
     )
 
     counts = { release: 0, track: 0 }
@@ -302,7 +302,7 @@ end
     if discogs_artist_id
       existing = @database.get_first_row(
         "SELECT id FROM artists WHERE discogs_artist_id = ?",
-        [discogs_artist_id]
+        [ discogs_artist_id ]
       )
 
       return existing["id"] if existing
@@ -315,7 +315,7 @@ end
         WHERE discogs_artist_id IS NULL
           AND name = ?
       SQL
-      [artist_name]
+      [ artist_name ]
     )
 
     if existing
@@ -324,7 +324,7 @@ end
       if discogs_artist_id
         @database.execute(
           "UPDATE artists SET discogs_artist_id = ? WHERE id = ?",
-          [discogs_artist_id, artist_id]
+          [ discogs_artist_id, artist_id ]
         )
       end
 
@@ -333,7 +333,7 @@ end
 
     @database.execute(
       "INSERT INTO artists (discogs_artist_id, name) VALUES (?, ?)",
-      [discogs_artist_id, artist_name]
+      [ discogs_artist_id, artist_name ]
     )
 
     @database.last_insert_row_id

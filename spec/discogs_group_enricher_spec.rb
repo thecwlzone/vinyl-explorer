@@ -77,14 +77,14 @@ RSpec.describe DiscogsGroupEnricher do
   def add_release(release_id = 1)
     @database.execute(
       "INSERT INTO releases (id, discogs_release_id) VALUES (?, ?)",
-      [release_id, release_id + 1000]
+      [ release_id, release_id + 1000 ]
     )
   end
 
   def group_id
     @database.get_first_value(
       "SELECT id FROM groups WHERE discogs_artist_id = ?",
-      [500]
+      [ 500 ]
     )
   end
 
@@ -108,14 +108,14 @@ RSpec.describe DiscogsGroupEnricher do
         "FROM group_members gm " \
         "JOIN artists a ON a.id = gm.artist_id " \
         "WHERE gm.group_id = ? ORDER BY a.name",
-        [group_id]
+        [ group_id ]
       )
 
       expect(members.map { |row| row["name"] })
-        .to eq(["Member One", "Member Two"])
+        .to eq([ "Member One", "Member Two" ])
 
       expect(members.map { |row| row["membership_notes"] })
-        .to eq(["Active member", "Former member"])
+        .to eq([ "Active member", "Former member" ])
     end
 
     it "migrates an existing artist association to the group" do
@@ -123,12 +123,12 @@ RSpec.describe DiscogsGroupEnricher do
 
       @database.execute(
         "INSERT INTO artists (id, name) VALUES (?, ?)",
-        [10, "Example Band"]
+        [ 10, "Example Band" ]
       )
 
       @database.execute(
         "INSERT INTO release_artists (release_id, artist_id, role) VALUES (?, ?, ?)",
-        [1, 10, "Primary artist"]
+        [ 1, 10, "Primary artist" ]
       )
 
       result = @enricher.enrich(500, profile: @profile)
@@ -138,7 +138,7 @@ RSpec.describe DiscogsGroupEnricher do
       expect(
         @database.get_first_value(
           "SELECT COUNT(*) FROM release_groups WHERE release_id = 1 AND group_id = ?",
-          [group_id]
+          [ group_id ]
         )
       ).to eq(1)
 
@@ -160,19 +160,19 @@ RSpec.describe DiscogsGroupEnricher do
 
       @database.execute(
         "INSERT INTO artists (id, name) VALUES (?, ?)",
-        [10, "Example Band"]
+        [ 10, "Example Band" ]
       )
 
       @database.execute(
         "INSERT INTO release_artists (release_id, artist_id, role) VALUES (?, ?, ?)",
-        [1, 10, "Featured artist"]
+        [ 1, 10, "Featured artist" ]
       )
 
       @enricher.enrich(500, profile: @profile)
 
       role = @database.get_first_value(
         "SELECT role FROM release_groups WHERE release_id = 1 AND group_id = ?",
-        [group_id]
+        [ group_id ]
       )
 
       expect(role).to eq("Featured artist")
@@ -181,7 +181,7 @@ RSpec.describe DiscogsGroupEnricher do
     it "reuses an existing group with the same name and no Discogs ID" do
       @database.execute(
         "INSERT INTO groups (discogs_artist_id, name) VALUES (?, ?)",
-        [nil, "Example Band"]
+        [ nil, "Example Band" ]
       )
 
       original_id = @database.last_insert_row_id
@@ -198,7 +198,7 @@ RSpec.describe DiscogsGroupEnricher do
     it "reuses existing artists and updates their Discogs IDs" do
       @database.execute(
         "INSERT INTO artists (discogs_artist_id, name) VALUES (?, ?)",
-        [nil, "Member One"]
+        [ nil, "Member One" ]
       )
 
       original_id = @database.last_insert_row_id
@@ -207,7 +207,7 @@ RSpec.describe DiscogsGroupEnricher do
 
       artist = @database.get_first_row(
         "SELECT id, discogs_artist_id FROM artists WHERE name = ?",
-        ["Member One"]
+        [ "Member One" ]
       )
 
       expect(artist["id"]).to eq(original_id)
@@ -219,12 +219,12 @@ RSpec.describe DiscogsGroupEnricher do
 
       @database.execute(
         "INSERT INTO artists (id, name) VALUES (?, ?)",
-        [10, "Example Band"]
+        [ 10, "Example Band" ]
       )
 
       @database.execute(
         "INSERT INTO credits (release_id, artist_id, role) VALUES (?, ?, ?)",
-        [1, 10, "Guitar"]
+        [ 1, 10, "Guitar" ]
       )
 
       expect {
