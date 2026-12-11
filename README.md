@@ -282,7 +282,7 @@ Database files and backups are excluded from Git by `.gitignore`.
 
 The collection import, search services, Discogs group discovery, and release enrichment functionality are implemented.
 
-The current development collection contains 62 releases. The database has been enriched and audited, and the RSpec suite passes.
+The current development collection contains 70 releases. The database has been enriched and audited, and the RSpec suite passes.
 
 The next major development phase is the browser-based interface, which will make the collection searchable and browsable through a local web application.
 
