@@ -1,0 +1,41 @@
+<section class="page-heading">
+  <h2><%= @release["title"] %></h2>
+  <p><%= @release["artists"] || "Unknown artist" %></p>
+</section>
+
+<section class="release-details">
+  <dl>
+    <dt>Year</dt>
+    <dd><%= @release["year"].to_i > 0 ? @release["year"] : "Unknown" %></dd>
+
+    <dt>Label</dt>
+    <dd><%= @release["label"] || "Unknown" %></dd>
+
+    <dt>Catalog number</dt>
+    <dd><%= @release["catalog_number"] || "Unknown" %></dd>
+
+    <dt>Format</dt>
+    <dd><%= @release["format"] || "Unknown" %></dd>
+
+    <dt>Country</dt>
+    <dd><%= @release["country"] || "Unknown" %></dd>
+
+    <dt>Genres</dt>
+    <dd><%= @release["genres"] || "Unknown" %></dd>
+
+    <dt>Styles</dt>
+    <dd><%= @release["styles"] || "Unknown" %></dd>
+  </dl>
+</section>
+
+<section class="discogs-link">
+  <a
+    href="https://www.discogs.com/release/<%= @release["discogs_release_id"] %>"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    View on Discogs
+  </a>
+</section>
+
+<p><a href="/">Back to collection</a></p>

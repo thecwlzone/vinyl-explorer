@@ -1,0 +1,62 @@
+
+<section class="page-heading">
+  <h2>My Collection</h2>
+  <p>Browse and explore your vinyl record collection.</p>
+</section>
+
+<section class="collection-summary">
+  <p>
+    <strong><%= @total_records %></strong>
+    records in your collection
+  </p>
+</section>
+
+<section class="collection-controls">
+  <form method="get" action="/">
+    <label for="sort">Sort by:</label>
+    <select id="sort" name="sort" onchange="this.form.submit()">
+      <option value="title" <%= "selected" if @sort == "title" %>>Title</option>
+      <option value="artist" <%= "selected" if @sort == "artist" %>>Artist</option>
+      <option value="year" <%= "selected" if @sort == "year" %>>Year</option>
+    </select>
+  </form>
+</section>
+
+<section class="collection-list">
+  <% @collection.each do |record| %>
+    <article class="collection-item">
+      <h3>
+        <a href="/releases/<%= record["release_id"] %>">
+          <%= record["title"] %>
+        </a>
+      </h3>
+
+      <p class="artist">
+        <%= record["artists"] || "Unknown artist" %>
+      </p>
+
+      <p class="release-details">
+        <%= record["year"].to_i > 0 ? record["year"] : "Year unknown" %>
+        <% if record["label"] && !record["label"].empty? %>
+          &middot; <%= record["label"] %>
+        <% end %>
+        <% if record["format"] && !record["format"].empty? %>
+          &middot; <%= record["format"] %>
+        <% end %>
+      </p>
+    </article>
+  <% end %>
+</section>
+
+<nav class="pagination" aria-label="Collection pages">
+  <% if @page > 1 %>
+    <a href="/?page=<%= @page - 1 %>&sort=<%= @sort %>">Previous</a>
+  <% end %>
+
+  <span>Page <%= @page %> of <%= @total_pages %></span>
+
+  <% if @page < @total_pages %>
+    <a href="/?page=<%= @page + 1 %>&sort=<%= @sort %>">Next</a>
+  <% end %>
+</nav>
+
