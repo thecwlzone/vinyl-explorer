@@ -12,6 +12,22 @@
     <h1><a href="/">Vinyl Explorer</a></h1>
     <nav>
       <a href="/">Collection</a>
+      <form action="/search" method="get" class="search-form">
+        <input
+          type="search"
+          name="q"
+          placeholder="Search your collection..."
+          aria-label="Search your collection"
+          required
+        >
+
+        <select name="type" aria-label="Search type">
+          <option value="collection">Collection</option>
+          <option value="musician">Musician</option>
+        </select>
+
+        <button type="submit">Search</button>
+      </form>
     </nav>
   </header>
 

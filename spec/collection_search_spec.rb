@@ -1,4 +1,5 @@
 
+require "json"
 require "sqlite3"
 require_relative "../lib/services/collection_search"
 
@@ -230,6 +231,27 @@ RSpec.describe CollectionSearch do
       expect(match).not_to be_nil
       expect(match["match_details"])
         .to include("Individual credit: Jack Bruce (Bass)")
+    end
+
+    it "returns structured match details" do
+      results = @search.search_musician("Jack Bruce")
+
+      match = results.find do |record|
+        record["title"] == "Test Album"
+      end
+
+      expect(match).not_to be_nil
+
+      matches = JSON.parse(match["matches"])
+
+      expect(matches).to include(
+        hash_including(
+          "match_type" => "Individual credit",
+          "matched_name" => "Jack Bruce",
+          "credit_role" => "Bass",
+          "credit_level" => "Release-level"
+        )
+      )
     end
 
     it "returns no results for an empty search" do

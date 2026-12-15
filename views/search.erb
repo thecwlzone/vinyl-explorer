@@ -1,0 +1,82 @@
+<section class="page-heading">
+  <h2>Search Results</h2>
+
+  <% if @query.empty? %>
+    <p>Enter a search term to search your collection.</p>
+  <% else %>
+    <p>
+      Results for "<%= @query %>"
+      (<%= @results.length %> found)
+    </p>
+  <% end %>
+</section>
+
+<% if !@query.empty? && @results.empty? %>
+  <p>No matching records found.</p>
+<% end %>
+
+<section class="search-results">
+  <% @results.each do |record| %>
+    <% release_id = record["release_id"] || record["id"] %>
+
+    <article class="collection-item">
+      <h3>
+        <a href="/releases/<%= release_id %>">
+          <%= record["title"] %>
+        </a>
+      </h3>
+
+      <% if @search_type == "musician" %>
+        <% matches = JSON.parse(record["matches"]) %>
+
+        <% grouped_matches = matches.group_by do |match|
+          [
+            match["match_type"],
+            match["matched_name"],
+            match["credit_role"],
+            match["credit_level"]
+          ]
+        end %>
+
+        <ul class="match-details">
+          <% grouped_matches.each do |key, group| %>
+            <% match_type, matched_name, credit_role, credit_level = key %>
+
+            <% tracks = group.map { |match| match["track_position"] }.compact.uniq %>
+
+            <li>
+              <strong><%= match_type %>:</strong>
+              <%= matched_name %>
+
+              <% if credit_role && !credit_role.empty? %>
+                — <%= credit_role %>
+              <% end %>
+
+              <% if !tracks.empty? %>
+                (<%= tracks.length == 1 ? "Track" : "Tracks" %>
+                <%= tracks.join(", ") %>)
+              <% end %>
+
+              <small>[<%= credit_level %>]</small>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+
+
+        <p class="artist">
+          <%= record["artists"] || "Unknown artist" %>
+        </p>
+      <% end %>
+
+      <p class="release-details">
+        <%= record["year"].to_i > 0 ? record["year"] : "Year unknown" %>
+        <% if record["label"] && !record["label"].empty? %>
+          &middot; <%= record["label"] %>
+        <% end %>
+      </p>
+    </article>
+  <% end %>
+</section>
+
+<p><a href="/">Back to collection</a></p>

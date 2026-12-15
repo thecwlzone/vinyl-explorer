@@ -9,9 +9,11 @@ class CollectionSearch
     query = query.to_s.strip
     return [] if query.empty?
 
+    pattern = "%#{query}%"
+
     @database.execute(
       <<~SQL,
-        SELECT DISTINCT
+        SELECT
           r.id,
           r.discogs_release_id,
           r.title,
@@ -19,24 +21,48 @@ class CollectionSearch
           r.label,
           r.catalog_number,
           r.format,
-          GROUP_CONCAT(DISTINCT a.name) AS artists,
+          (
+            SELECT GROUP_CONCAT(name, ', ')
+            FROM (
+              SELECT DISTINCT a.name AS name
+              FROM release_artists ra
+              JOIN artists a ON a.id = ra.artist_id
+              WHERE ra.release_id = r.id
+
+              UNION
+
+              SELECT DISTINCT g.name AS name
+              FROM release_groups rg
+              JOIN groups g ON g.id = rg.group_id
+              WHERE rg.release_id = r.id
+            )
+          ) AS artists,
           COUNT(DISTINCT ci.id) AS copies
         FROM releases r
         JOIN collection_items ci
           ON ci.release_id = r.id
-        LEFT JOIN release_artists ra
-          ON ra.release_id = r.id
-        LEFT JOIN artists a
-          ON a.id = ra.artist_id
         WHERE
           r.title LIKE ?
-          OR a.name LIKE ?
           OR r.label LIKE ?
           OR r.catalog_number LIKE ?
+          OR EXISTS (
+            SELECT 1
+            FROM release_artists ra
+            JOIN artists a ON a.id = ra.artist_id
+            WHERE ra.release_id = r.id
+              AND a.name LIKE ?
+          )
+          OR EXISTS (
+            SELECT 1
+            FROM release_groups rg
+            JOIN groups g ON g.id = rg.group_id
+            WHERE rg.release_id = r.id
+              AND g.name LIKE ?
+          )
         GROUP BY r.id
         ORDER BY r.title COLLATE NOCASE
       SQL
-      [ "%#{query}%", "%#{query}%", "%#{query}%", "%#{query}%" ]
+      [ pattern, pattern, pattern, pattern, pattern ]
     )
   end
 
@@ -142,38 +168,50 @@ class CollectionSearch
             OR c.credited_name LIKE ? COLLATE NOCASE
         )
 
-        SELECT
-          ci.id AS collection_item_id,
-          r.id AS release_id,
-          r.discogs_release_id,
-          r.title,
-          r.year,
-          r.label,
-          r.catalog_number,
-          GROUP_CONCAT(
-            DISTINCT
-            mm.match_type || ': ' ||
-            mm.matched_name ||
-            CASE
-              WHEN mm.credit_role IS NOT NULL
-                AND mm.credit_role != ''
-              THEN ' (' || mm.credit_role || ')'
-              ELSE ''
-            END ||
-            CASE
-              WHEN mm.track_position IS NOT NULL
-              THEN ' [Track ' || mm.track_position || ']'
-              ELSE ''
-            END ||
-            ' {' || mm.credit_level || '}'
-          ) AS match_details
-        FROM musician_matches mm
-        JOIN collection_items ci
-          ON ci.id = mm.collection_item_id
-        JOIN releases r
-          ON r.id = ci.release_id
-        GROUP BY ci.id
-        ORDER BY r.title COLLATE NOCASE
+          SELECT
+            ci.id AS collection_item_id,
+            r.id AS release_id,
+            r.discogs_release_id,
+            r.title,
+            r.year,
+            r.label,
+            r.catalog_number,
+
+            GROUP_CONCAT(
+              DISTINCT
+              mm.match_type || ': ' ||
+              mm.matched_name ||
+              CASE
+                WHEN mm.credit_role IS NOT NULL
+                  AND mm.credit_role != ''
+                THEN ' (' || mm.credit_role || ')'
+                ELSE ''
+              END ||
+              CASE
+                WHEN mm.track_position IS NOT NULL
+                THEN ' [Track ' || mm.track_position || ']'
+                ELSE ''
+              END ||
+              ' {' || mm.credit_level || '}'
+            ) AS match_details,
+
+            json_group_array(
+              json_object(
+                'match_type', mm.match_type,
+                'matched_name', mm.matched_name,
+                'credit_role', mm.credit_role,
+                'track_position', mm.track_position,
+                'credit_level', mm.credit_level
+              )
+            ) AS matches
+
+          FROM musician_matches mm
+          JOIN collection_items ci
+            ON ci.id = mm.collection_item_id
+          JOIN releases r
+            ON r.id = ci.release_id
+          GROUP BY ci.id
+          ORDER BY r.title COLLATE NOCASE
       SQL
       [ pattern, pattern, pattern, pattern ]
     )

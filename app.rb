@@ -1,8 +1,10 @@
 
+require "json"
 require "bundler/setup"
 require "sinatra"
 require "sqlite3"
 require_relative "lib/services/collection_browser"
+require_relative "lib/services/collection_search"
 
 database_path = File.expand_path("db/vinyl.sqlite3", __dir__)
 
@@ -42,6 +44,27 @@ get "/releases/:id" do
 
   @page_title = @release["title"]
   erb :release
+end
+
+get "/search" do
+  search = CollectionSearch.new(DATABASE)
+
+  @query = params["q"].to_s.strip
+  @search_type = params.fetch("type", "collection")
+
+  unless %w[collection musician].include?(@search_type)
+    @search_type = "collection"
+  end
+
+  @results =
+    if @search_type == "musician"
+      search.search_musician(@query)
+    else
+      search.search(@query)
+    end
+
+  @page_title = "Search Results"
+  erb :search
 end
 
 get "/health" do
