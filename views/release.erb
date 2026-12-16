@@ -2,7 +2,9 @@
   <h2><%= @release["title"] %></h2>
 
   <% if @release_entities.empty? %>
-    <p>Unknown artist</p>
+    <div class="empty-state">
+      <p>Unknown artist</p>
+    </div>
   <% else %>
     <p>
       <% @release_entities.each_with_index do |entity, index| %>
@@ -97,7 +99,9 @@
   <% end %>
 
   <% if @credits.empty? %>
-    <p>No credits available for this release.</p>
+    <div class="empty-state">
+      <p>No credits available for this release.</p>
+    </div>
   <% end %>
 </section>
 

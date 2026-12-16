@@ -1,0 +1,392 @@
+/* Vinyl Explorer — Base Styles */
+
+:root {
+  --color-background: #f5f4f0;
+  --color-surface: #ffffff;
+  --color-text: #30343b;
+  --color-muted: #737982;
+  --color-accent: #496b8a;
+  --color-accent-hover: #34536f;
+  --color-border: #deded8;
+  --color-header: #293746;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.site-header {
+  background: var(--color-header);
+  color: #ffffff;
+  padding: 1rem 2rem;
+}
+
+.site-header h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.7rem;
+  font-weight: 600;
+}
+
+.site-header h1 a {
+  color: #ffffff;
+}
+
+.site-header nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.site-header nav > a {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.search-form input,
+.search-form select,
+.search-form button {
+  font: inherit;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.search-form button {
+  background: var(--color-accent);
+  color: #ffffff;
+  border-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.search-form button:hover {
+  background: var(--color-accent-hover);
+}
+
+.container {
+  max-width: 1100px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 1.7rem;
+}
+
+h3 {
+  margin-top: 1.75rem;
+  font-size: 1.2rem;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 0.4rem;
+}
+
+ul {
+  padding-left: 1.5rem;
+}
+
+li {
+  margin-bottom: 0.55rem;
+}
+
+small {
+  color: var(--color-muted);
+}
+
+/* Collection Browser */
+
+.page-heading {
+  margin-bottom: 1.5rem;
+}
+
+.page-heading p {
+  color: var(--color-muted);
+  margin-top: -0.5rem;
+}
+
+.collection-summary {
+  color: var(--color-muted);
+  margin-bottom: 1rem;
+}
+
+.collection-summary strong {
+  color: var(--color-text);
+  font-size: 1.15rem;
+}
+
+.collection-controls {
+  margin-bottom: 1.5rem;
+}
+
+.collection-controls select {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.collection-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.collection-item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  transition: border-color 0.15s ease;
+}
+
+.collection-item:hover {
+  border-color: #aab9c5;
+}
+
+.collection-item h3 {
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.collection-item .artist {
+  margin: 0.2rem 0;
+  font-weight: 500;
+}
+
+.collection-item .release-details {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.pagination span {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.pagination a {
+  padding: 0.4rem 0.8rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+/* Search Results */
+
+.search-results {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.match-details {
+  margin: 0.75rem 0;
+  padding-left: 1.25rem;
+}
+
+.match-details li {
+  margin-bottom: 0.65rem;
+  line-height: 1.5;
+}
+
+.match-details li > strong {
+  color: var(--color-accent-hover);
+}
+
+.match-details small {
+  display: inline-block;
+  margin-left: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.search-results .release-details {
+  margin-top: 0.5rem;
+}
+
+.search-results .artist {
+  margin-top: 0.3rem;
+}
+
+/* Release Detail Page */
+
+.release-details dl {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 0.45rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.release-details dt {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.release-details dd {
+  margin: 0;
+}
+
+.credits {
+  margin-top: 2rem;
+}
+
+.credits h4 {
+  margin: 1.25rem 0 0.5rem;
+  color: var(--color-accent-hover);
+}
+
+.credits h5 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.credits ul {
+  margin-top: 0.4rem;
+}
+
+.credits li {
+  margin-bottom: 0.4rem;
+}
+
+.discogs-link {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.95rem;
+}
+
+/* Artist and Group Detail Pages */
+
+.artist-groups,
+.artist-releases,
+.group-members,
+.group-releases {
+  margin-top: 1.5rem;
+}
+
+.artist-groups ul,
+.artist-releases ul,
+.group-members ul,
+.group-releases ul {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 1rem 1.25rem 1rem 2.5rem;
+}
+
+.artist-groups li,
+.artist-releases li,
+.group-members li,
+.group-releases li {
+  padding: 0.25rem 0;
+  margin-bottom: 0.4rem;
+}
+
+.artist-groups li:last-child,
+.artist-releases li:last-child,
+.group-members li:last-child,
+.group-releases li:last-child {
+  margin-bottom: 0;
+}
+
+.artist-releases small {
+  margin-left: 0.3rem;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 700px) {
+  .site-header {
+    padding: 1rem;
+  }
+
+  .site-header nav {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .search-form {
+    width: 100%;
+  }
+
+  .search-form input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .container {
+    margin: 1.25rem auto;
+    padding: 0 1rem;
+  }
+
+  .release-details dl {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+    padding: 1rem;
+  }
+
+  .release-details dd {
+    margin-bottom: 0.6rem;
+  }
+
+  .collection-item {
+    padding: 0.85rem 1rem;
+  }
+
+  .pagination {
+    gap: 0.75rem;
+  }
+}
+
+/* Empty States */
+
+.empty-state {
+  padding: 1.25rem;
+  background: #eeefed;
+  border: 1px dashed var(--color-border);
+  border-radius: 6px;
+  color: var(--color-muted);
+}
+
+.empty-state p {
+  margin: 0;
+}

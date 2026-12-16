@@ -6,7 +6,9 @@
   <h3>Members</h3>
 
   <% if @members.empty? %>
-    <p>No members recorded.</p>
+    <div class="empty-state">
+      <p>No members recorded.</p>
+    </div>
   <% else %>
     <ul>
       <% @members.each do |member| %>
@@ -28,7 +30,9 @@
   <h3>Releases in Your Collection</h3>
 
   <% if @releases.empty? %>
-    <p>No releases found for this group.</p>
+    <div class="empty-state">
+      <p>No releases found for this group.</p>
+    </div>
   <% else %>
     <ul>
       <% @releases.each do |release| %>

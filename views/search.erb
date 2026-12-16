@@ -12,7 +12,9 @@
 </section>
 
 <% if !@query.empty? && @results.empty? %>
-  <p>No matching records found.</p>
+  <div class="empty-state">
+    <p>No matching records found.</p>
+  </div>
 <% end %>
 
 <section class="search-results">

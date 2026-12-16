@@ -6,7 +6,9 @@
   <h3>Band Memberships</h3>
 
   <% if @groups.empty? %>
-    <p>No group memberships recorded.</p>
+    <div class="empty-state">
+      <p>No group memberships recorded.</p>
+    </div>
   <% else %>
     <ul>
       <% @groups.each do |group| %>
@@ -27,7 +29,9 @@
   <h3>Releases in Your Collection</h3>
 
   <% if @releases.empty? %>
-    <p>No releases found for this artist.</p>
+    <div class="empty-state">
+      <p>No releases found for this artist.</p>
+    </div>
   <% else %>
     <ul>
       <% @releases.each do |release| %>
