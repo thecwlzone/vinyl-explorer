@@ -1,6 +1,25 @@
 <section class="page-heading">
   <h2><%= @release["title"] %></h2>
-  <p><%= @release["artists"] || "Unknown artist" %></p>
+
+  <% if @release_entities.empty? %>
+    <p>Unknown artist</p>
+  <% else %>
+    <p>
+      <% @release_entities.each_with_index do |entity, index| %>
+        <% if index > 0 %>, <% end %>
+
+        <% if entity["entity_type"] == "artist" %>
+          <a href="/artists/<%= entity["entity_id"] %>">
+            <%= entity["entity_name"] %>
+          </a>
+        <% else %>
+          <a href="/groups/<%= entity["entity_id"] %>">
+            <%= entity["entity_name"] %>
+          </a>
+        <% end %>
+      <% end %>
+    </p>
+  <% end %>
 </section>
 
 <section class="release-details">
@@ -26,6 +45,60 @@
     <dt>Styles</dt>
     <dd><%= @release["styles"] || "Unknown" %></dd>
   </dl>
+</section>
+
+<section class="credits">
+  <h3>Credits</h3>
+
+  <% release_credits, track_credits = @credits.partition do |credit|
+    credit["track_position"].nil? || credit["track_position"].empty?
+  end %>
+
+  <% if !release_credits.empty? %>
+    <h4>Release-level credits</h4>
+
+    <ul>
+      <% release_credits.each do |credit| %>
+        <li>
+        <% if credit["artist_id"] %>
+          <a href="/artists/<%= credit["artist_id"] %>">
+            <strong><%= credit["credited_name"] %></strong>
+          </a>
+        <% else %>
+          <strong><%= credit["credited_name"] %></strong>
+        <% end %>
+        — <%= credit["role"] || credit["description"] || "Unspecified role" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if !track_credits.empty? %>
+    <h4>Track-level credits</h4>
+
+    <% track_credits.group_by { |credit| credit["track_position"] }.each do |position, credits| %>
+      <h5>Track <%= position %></h5>
+
+      <ul>
+        <% credits.each do |credit| %>
+          <li>
+          <% if credit["artist_id"] %>
+            <a href="/artists/<%= credit["artist_id"] %>">
+              <strong><%= credit["credited_name"] %></strong>
+            </a>
+          <% else %>
+            <strong><%= credit["credited_name"] %></strong>
+          <% end %>
+— <%= credit["role"] || credit["description"] || "Unspecified role" %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <% if @credits.empty? %>
+    <p>No credits available for this release.</p>
+  <% end %>
 </section>
 
 <section class="discogs-link">

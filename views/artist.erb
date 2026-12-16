@@ -1,0 +1,54 @@
+<section class="page-heading">
+  <h2><%= @artist["name"] %></h2>
+</section>
+
+<section class="artist-groups">
+  <h3>Band Memberships</h3>
+
+  <% if @groups.empty? %>
+    <p>No group memberships recorded.</p>
+  <% else %>
+    <ul>
+      <% @groups.each do |group| %>
+        <li>
+          <a href="/groups/<%= group["group_id"] %>">
+            <strong><%= group["group_name"] %></strong>
+          </a>
+          <% if group["membership_notes"] && !group["membership_notes"].empty? %>
+            — <%= group["membership_notes"] %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
+<section class="artist-releases">
+  <h3>Releases in Your Collection</h3>
+
+  <% if @releases.empty? %>
+    <p>No releases found for this artist.</p>
+  <% else %>
+    <ul>
+      <% @releases.each do |release| %>
+        <li>
+          <a href="/releases/<%= release["release_id"] %>">
+            <strong><%= release["title"] %></strong>
+          </a>
+
+          <% if release["year"].to_i > 0 %>
+            — <%= release["year"] %>
+          <% end %>
+
+          <% if release["label"] && !release["label"].empty? %>
+            · <%= release["label"] %>
+          <% end %>
+
+          <small>[<%= release["association_type"] %>]</small>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
+<p><a href="/">Back to collection</a></p>

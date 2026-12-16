@@ -42,8 +42,39 @@ get "/releases/:id" do
 
   halt 404, "Release not found" unless @release
 
+  @credits = browser.credits(@release["release_id"])
+  @release_entities = browser.release_entities(@release["release_id"])
+
   @page_title = @release["title"]
   erb :release
+end
+
+get "/artists/:id" do
+  browser = CollectionBrowser.new(DATABASE)
+
+  @artist = browser.find_artist(params[:id].to_i)
+
+  halt 404, "Artist not found" unless @artist
+
+  @releases = browser.artist_releases(@artist["artist_id"])
+  @groups = browser.artist_groups(@artist["artist_id"])
+
+  @page_title = @artist["name"]
+  erb :artist
+end
+
+get "/groups/:id" do
+  browser = CollectionBrowser.new(DATABASE)
+
+  @group = browser.find_group(params[:id].to_i)
+
+  halt 404, "Group not found" unless @group
+
+  @members = browser.group_members(@group["group_id"])
+  @releases = browser.group_releases(@group["group_id"])
+
+  @page_title = @group["name"]
+  erb :group
 end
 
 get "/search" do
