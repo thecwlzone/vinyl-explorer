@@ -1,4 +1,5 @@
 
+require_relative "discogs_api_client"
 require "net/http"
 require "json"
 require "uri"
@@ -7,7 +8,7 @@ require "time"
 class DiscogsReleaseEnricher
   def initialize(database, token: ENV["DISCOGS_TOKEN"])
     @database = database
-    @token = token
+    @api_client = DiscogsApiClient.new(token: token)
   end
 
 
@@ -102,47 +103,7 @@ class DiscogsReleaseEnricher
   end
 
   def fetch_release(discogs_release_id)
-    uri = URI("https://api.discogs.com/releases/#{discogs_release_id}")
-
-    max_retries = 5
-    attempt = 0
-
-    loop do
-      request = Net::HTTP::Get.new(uri)
-      request["User-Agent"] = "VinylExplorer/1.0"
-      request["Accept"] = "application/json"
-      request["Authorization"] = "Discogs token=#{@token}" if @token
-
-      response = Net::HTTP.start(
-        uri.hostname,
-        uri.port,
-        use_ssl: true,
-        open_timeout: 10,
-        read_timeout: 30
-      ) do |http|
-        http.request(request)
-      end
-
-      if response.is_a?(Net::HTTPSuccess)
-        return JSON.parse(response.body)
-      end
-
-      retryable = response.code == "429" || response.code.start_with?("5")
-
-      unless retryable && attempt < max_retries
-        raise "Discogs API error: HTTP #{response.code} — #{response.body}"
-      end
-
-      retry_after = response["Retry-After"]
-      delay = retry_after ? retry_after.to_i : 2**(attempt + 1)
-
-      attempt += 1
-
-      puts "Discogs API returned HTTP #{response.code}. " \
-           "Retry #{attempt}/#{max_retries} in #{delay} seconds."
-
-      sleep delay
-    end
+    @api_client.get("releases", discogs_release_id)
   end
 
   def release_formats(release)

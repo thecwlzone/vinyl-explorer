@@ -4,11 +4,12 @@ require "json"
 require "uri"
 require "time"
 require_relative "discogs_group_enricher"
+require_relative "discogs_api_client"
 
 class DiscogsGroupDiscovery
   def initialize(database, token: ENV["DISCOGS_TOKEN"])
     @database = database
-    @token = token
+    @api_client = DiscogsApiClient.new(token: token)
     @group_enricher = DiscogsGroupEnricher.new(database, token: token)
   end
 
@@ -156,42 +157,6 @@ class DiscogsGroupDiscovery
   end
 
   def fetch_resource(resource, id)
-    uri = URI("https://api.discogs.com/#{resource}/#{id}")
-    request = Net::HTTP::Get.new(uri)
-    request["User-Agent"] = "VinylExplorer/1.0"
-    request["Accept"] = "application/json"
-    request["Authorization"] = "Discogs token=#{@token}" if @token
-
-    attempts = 0
-
-    loop do
-      attempts += 1
-      sleep 1.1
-
-      response = Net::HTTP.start(
-        uri.hostname,
-        uri.port,
-        use_ssl: true,
-        open_timeout: 10,
-        read_timeout: 30
-      ) { |http| http.request(request) }
-
-      if response.code == "429"
-        raise "Discogs rate limit exceeded after retry" if attempts >= 3
-
-        retry_after = response["Retry-After"].to_i
-        retry_after = 60 if retry_after <= 0
-
-        puts "Discogs rate limit reached. Waiting #{retry_after} seconds."
-        sleep retry_after
-        next
-      end
-
-      unless response.is_a?(Net::HTTPSuccess)
-        raise "Discogs API error: HTTP #{response.code} — #{response.body}"
-      end
-
-      return JSON.parse(response.body)
-    end
+    @api_client.get(resource, id)
   end
 end

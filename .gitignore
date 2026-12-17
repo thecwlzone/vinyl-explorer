@@ -23,3 +23,6 @@ vendor/bundle/
 .DS_Store
 .idea/
 .vscode/
+
+# Database backup files
+backups/

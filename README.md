@@ -27,20 +27,28 @@ This project was produced by Christopher W Lehman using OpenAI's ChatGPT GPT-6 L
 - SQLite with FTS5 full-text search
 - Discogs API
 - Ruby Net::HTTP for API requests
+- Sinatra for the local browser interface
 - RSpec for testing
 - mise for Ruby version management
 
-Sinatra is included as the planned framework for the browser interface. The browser interface has not yet been implemented.
+The application uses Sinatra to provide a local browser interface for
+searching and browsing the collection. The interface uses the existing
+service classes and SQLite database.
 
 ## Architecture
 
-The current application is organized around three main components:
+The application is organized around three main components:
 
-1. **SQLite database** — Stores collection items, releases, artists, groups, memberships, credits, Discogs profile caches, and enrichment status.
-2. **Service classes** — Handle collection searching, Discogs release enrichment, group enrichment, and group discovery.
-3. **Command-line scripts** — Import collection data and run Discogs discovery and enrichment tasks.
+1. **SQLite database** — Stores collection items, releases, artists, groups,
+   memberships, credits, Discogs profile caches, and enrichment status.
+2. **Service classes** — Handle collection searching, browsing, Discogs API
+   requests, release enrichment, group enrichment, and group discovery.
+3. **Command-line scripts** — Import collection data, back up and migrate
+   the database, and run Discogs discovery, enrichment, and diagnostic tasks.
 
-The planned browser interface will use these existing services and the SQLite database to provide a graphical way to browse and search the collection.
+The Sinatra browser interface uses the existing services and SQLite database
+to provide a local graphical interface for browsing and searching the
+collection.
 
 ## Installation
 
@@ -92,11 +100,6 @@ Set your personal Discogs API token in the environment:
 
 ```bash
 export DISCOGS_TOKEN="your_discogs_token"
-```
-
-The token should be kept private and must not be committed to the repository.
-
-You will need to set this environment variable again in each new terminal session unless you configure it in your shell environment.
 
 ## Importing and updating your collection
 
@@ -220,26 +223,36 @@ Musician searches can identify a release through three types of association:
 
 Search results include details explaining why a release matched, including the relevant group membership or musician credit when applicable.
 
+
+## Testing
+
+Replace the testing section with:
+
+```markdown
 ## Testing
 
 Run the complete RSpec test suite:
 
 ```bash
 bundle exec rspec
+
 ```
 
-The tests cover collection searching, Discogs enrichment, group enrichment, and related database behavior.
 
 ## Project structure
+
+Replace the existing project structure listing with:
 
 ```text
 vinyl-explorer/
 ├── bin/
+│   ├── backup_database.rb
 │   ├── discover_discogs_groups.rb
 │   ├── enrich_discogs_collection.rb
 │   ├── enrich_discogs_group.rb
 │   ├── enrich_discogs_release.rb
 │   ├── import_discogs_csv.rb
+│   ├── migrate_collection_source_keys.rb
 │   ├── test_collection_search.rb
 │   └── test_discogs_api.rb
 ├── data/
@@ -251,20 +264,20 @@ vinyl-explorer/
 │   ├── importers/
 │   │   └── discogs_csv_importer.rb
 │   └── services/
+│       ├── collection_browser.rb
 │       ├── collection_search.rb
+│       ├── discogs_api_client.rb
 │       ├── discogs_group_discovery.rb
 │       ├── discogs_group_enricher.rb
 │       └── discogs_release_enricher.rb
 ├── spec/
 ├── public/
 ├── views/
+├── app.rb
 ├── Gemfile
 ├── Gemfile.lock
 ├── mise.toml
 └── README.md
-```
-
-The SQLite database itself is created locally and is not included in the repository.
 
 ## Backing up the database
 
@@ -277,6 +290,22 @@ cp db/vinyl.sqlite3 db/vinyl-backup.sqlite3
 ```
 
 Database files and backups are excluded from Git by `.gitignore`.
+
+
+## Backing up the database
+
+The existing `cp` instructions should be replaced with the dedicated backup utility:
+
+```markdown
+## Backing up the database
+
+The database contains the imported collection and all locally enriched
+information.
+
+Create a database backup using the backup utility:
+
+```bash
+bundle exec ruby bin/backup_database.rb
 
 ## Current project status
 

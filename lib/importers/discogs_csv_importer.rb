@@ -36,12 +36,19 @@ class DiscogsCsvImporter
     @database.transaction do
       occurrences = Hash.new(0)
 
-      rows.each do |row|
+      rows.each_with_index do |row, index|
         release_id = integer_or_nil(row["release_id"])
 
         unless release_id
           skipped += 1
           next
+        end
+
+        date_added = row["Date Added"].to_s.strip
+
+        if date_added.empty?
+          raise ArgumentError,
+                "CSV row #{index + 2} has a release ID but no Date Added value."
         end
 
         source_key = source_key_for(row, occurrences)
@@ -63,7 +70,6 @@ class DiscogsCsvImporter
         end
       end
     end
-
     {
       imported: imported,
       updated: updated,
@@ -124,15 +130,13 @@ class DiscogsCsvImporter
     nil
   end
 
-  def source_key_for(row, occurrences)
-    values = row.headers.sort.map do |header|
-      row[header].to_s.strip
-    end
+  def source_key_for(row, _occurrences)
+    identity = [
+      row["release_id"].to_s.strip,
+      row["Date Added"].to_s.strip
+    ]
 
-    fingerprint = Digest::SHA256.hexdigest(values.join("\0"))
-    occurrences[fingerprint] += 1
-
-    "#{fingerprint}:#{occurrences[fingerprint]}"
+    Digest::SHA256.hexdigest(identity.join("\0"))
   end
 
   def find_or_create_release(row, discogs_release_id)

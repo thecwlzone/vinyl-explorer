@@ -3,11 +3,12 @@ require "net/http"
 require "json"
 require "uri"
 require "time"
+require_relative "discogs_api_client"
 
 class DiscogsGroupEnricher
   def initialize(database, token: ENV["DISCOGS_TOKEN"])
     @database = database
-    @token = token
+    @api_client = DiscogsApiClient.new(token: token)
   end
 
   def enrich(discogs_artist_id, profile: nil)
@@ -60,25 +61,7 @@ class DiscogsGroupEnricher
   private
 
   def fetch_artist(discogs_artist_id)
-    uri = URI("https://api.discogs.com/artists/#{discogs_artist_id}")
-    request = Net::HTTP::Get.new(uri)
-    request["User-Agent"] = "VinylExplorer/1.0"
-    request["Accept"] = "application/json"
-    request["Authorization"] = "Discogs token=#{@token}" if @token
-
-    response = Net::HTTP.start(
-      uri.hostname,
-      uri.port,
-      use_ssl: true,
-      open_timeout: 10,
-      read_timeout: 30
-    ) { |http| http.request(request) }
-
-    unless response.is_a?(Net::HTTPSuccess)
-      raise "Discogs API error: HTTP #{response.code} — #{response.body}"
-    end
-
-    JSON.parse(response.body)
+    @api_client.get("artists", discogs_artist_id)
   end
 
   def find_or_create_group(profile)

@@ -1,55 +1,37 @@
 
-require "net/http"
-require "json"
-require "uri"
+require_relative "../lib/services/discogs_api_client"
 
 release_id = ARGV[0]
 
-unless release_id
+unless release_id && release_id.match?(/\A\d+\z/)
   abort "Usage: ruby bin/test_discogs_api.rb RELEASE_ID"
 end
 
-uri = URI("https://api.discogs.com/releases/#{release_id}")
+begin
+  client = DiscogsApiClient.new
+  release = client.get("releases", release_id)
 
-request = Net::HTTP::Get.new(uri)
-request["User-Agent"] = "VinylExplorer/1.0"
-request["Accept"] = "application/json"
+  puts "API request successful."
 
-token = ENV["DISCOGS_TOKEN"]
-request["Authorization"] = "Discogs token=#{token}" if token
+  puts "\nRelease:"
+  puts "  ID:      #{release["id"]}"
+  puts "  Title:   #{release["title"]}"
+  puts "  Year:    #{release["year"]}"
+  puts "  Country: #{release["country"]}"
+  puts "  Genres:  #{release["genres"]&.join(", ")}"
+  puts "  Styles:  #{release["styles"]&.join(", ")}"
 
-response = Net::HTTP.start(
-  uri.hostname,
-  uri.port,
-  use_ssl: true
-) do |http|
-  http.request(request)
-end
+  puts "\nArtists:"
+  (release["artists"] || []).each do |artist|
+    puts "  #{artist["name"]} (Discogs ID: #{artist["id"]})"
+  end
 
-puts "HTTP status: #{response.code}"
-puts "Rate limit remaining: #{response["X-Discogs-Ratelimit-Remaining"]}"
-
-unless response.is_a?(Net::HTTPSuccess)
-  puts response.body
+  puts "\nAdditional credits:"
+  (release["extraartists"] || []).each do |artist|
+    puts "  #{artist["name"]} — #{artist["role"]}"
+  end
+rescue StandardError => error
+  warn "Discogs API test failed: #{error.message}"
   exit 1
 end
 
-release = JSON.parse(response.body)
-
-puts "\nRelease:"
-puts "  ID:      #{release["id"]}"
-puts "  Title:   #{release["title"]}"
-puts "  Year:    #{release["year"]}"
-puts "  Country: #{release["country"]}"
-puts "  Genres:  #{release["genres"]&.join(", ")}"
-puts "  Styles:  #{release["styles"]&.join(", ")}"
-
-puts "\nArtists:"
-(release["artists"] || []).each do |artist|
-  puts "  #{artist["name"]} (Discogs ID: #{artist["id"]})"
-end
-
-puts "\nAdditional credits:"
-(release["extraartists"] || []).each do |artist|
-  puts "  #{artist["name"]} — #{artist["role"]}"
-end
