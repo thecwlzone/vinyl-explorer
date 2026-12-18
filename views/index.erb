@@ -6,7 +6,7 @@
 
 <section class="collection-summary">
   <p>
-    <strong><%= @total_records %></strong>
+    <strong><%= h(@total_records) %></strong>
     records in your collection
   </p>
 </section>
@@ -14,11 +14,12 @@
 <section class="collection-controls">
   <form method="get" action="/">
     <label for="sort">Sort by:</label>
-    <select id="sort" name="sort" onchange="this.form.submit()">
+    <select id="sort" name="sort">
       <option value="title" <%= "selected" if @sort == "title" %>>Title</option>
       <option value="artist" <%= "selected" if @sort == "artist" %>>Artist</option>
       <option value="year" <%= "selected" if @sort == "year" %>>Year</option>
     </select>
+    <button type="submit">Apply sort</button>
   </form>
 </section>
 
@@ -26,22 +27,22 @@
   <% @collection.each do |record| %>
     <article class="collection-item">
       <h3>
-        <a href="/releases/<%= record["release_id"] %>">
-          <%= record["title"] %>
+        <a href="/releases/<%= h(record["release_id"]) %>">
+          <%= h(record["title"]) %>
         </a>
       </h3>
 
       <p class="artist">
-        <%= record["artists"] || "Unknown artist" %>
+        <%= h(record["artists"] || "Unknown artist") %>
       </p>
 
       <p class="release-details">
-        <%= record["year"].to_i > 0 ? record["year"] : "Year unknown" %>
+        <%= h(record["year"].to_i > 0 ? record["year"] : "Year unknown") %>
         <% if record["label"] && !record["label"].empty? %>
-          &middot; <%= record["label"] %>
+          &middot; <%= h(record["label"]) %>
         <% end %>
         <% if record["format"] && !record["format"].empty? %>
-          &middot; <%= record["format"] %>
+          &middot; <%= h(record["format"]) %>
         <% end %>
       </p>
     </article>
@@ -50,13 +51,13 @@
 
 <nav class="pagination" aria-label="Collection pages">
   <% if @page > 1 %>
-    <a href="/?page=<%= @page - 1 %>&sort=<%= @sort %>">Previous</a>
+    <a href="/?page=<%= h(@page - 1) %>&sort=<%= h(@sort) %>">Previous</a>
   <% end %>
 
-  <span>Page <%= @page %> of <%= @total_pages %></span>
+  <span>Page <%= h(@page) %> of <%= h(@total_pages) %></span>
 
   <% if @page < @total_pages %>
-    <a href="/?page=<%= @page + 1 %>&sort=<%= @sort %>">Next</a>
+    <a href="/?page=<%= h(@page + 1) %>&sort=<%= h(@sort) %>">Next</a>
   <% end %>
 </nav>
 

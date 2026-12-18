@@ -1,5 +1,6 @@
+
 <section class="page-heading">
-  <h2><%= @artist["name"] %></h2>
+  <h2><%= h(@artist["name"]) %></h2>
 </section>
 
 <section class="artist-groups">
@@ -13,11 +14,11 @@
     <ul>
       <% @groups.each do |group| %>
         <li>
-          <a href="/groups/<%= group["group_id"] %>">
-            <strong><%= group["group_name"] %></strong>
+          <a href="/groups/<%= h(group["group_id"]) %>">
+            <strong><%= h(group["group_name"]) %></strong>
           </a>
           <% if group["membership_notes"] && !group["membership_notes"].empty? %>
-            — <%= group["membership_notes"] %>
+            — <%= h(group["membership_notes"]) %>
           <% end %>
         </li>
       <% end %>
@@ -36,19 +37,19 @@
     <ul>
       <% @releases.each do |release| %>
         <li>
-          <a href="/releases/<%= release["release_id"] %>">
-            <strong><%= release["title"] %></strong>
+          <a href="/releases/<%= h(release["release_id"]) %>">
+            <strong><%= h(release["title"]) %></strong>
           </a>
 
           <% if release["year"].to_i > 0 %>
-            — <%= release["year"] %>
+            — <%= h(release["year"]) %>
           <% end %>
 
           <% if release["label"] && !release["label"].empty? %>
-            · <%= release["label"] %>
+            · <%= h(release["label"]) %>
           <% end %>
 
-          <small>[<%= release["association_type"] %>]</small>
+          <small>[<%= h(release["association_type"]) %>]</small>
         </li>
       <% end %>
     </ul>

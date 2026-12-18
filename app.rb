@@ -11,10 +11,44 @@ database_path = File.expand_path("db/vinyl.sqlite3", __dir__)
 DATABASE = SQLite3::Database.new(database_path)
 DATABASE.results_as_hash = true
 
+helpers do
+  def h(value)
+    Rack::Utils.escape_html(value.to_s)
+  end
+
+  def positive_integer(value)
+    return nil unless value.is_a?(String)
+    return nil unless /\A[1-9]\d*\z/.match?(value)
+
+    number = value.to_i
+
+    number if number <= 9_223_372_036_854_775_807
+  end
+end
+
+before do
+  headers(
+    "Content-Security-Policy" =>
+      "default-src 'self'; " \
+      "script-src 'self'; " \
+      "style-src 'self'; " \
+      "img-src 'self' data:; " \
+      "object-src 'none'; " \
+      "base-uri 'self'; " \
+      "frame-ancestors 'none'",
+    "X-Content-Type-Options" => "nosniff",
+    "Referrer-Policy" => "strict-origin-when-cross-origin"
+  )
+end
+
 get "/" do
   browser = CollectionBrowser.new(DATABASE)
 
-  @page = [ params.fetch("page", "1").to_i, 1 ].max
+  page_param = params.fetch("page", "1")
+  @page = positive_integer(page_param)
+
+  halt 400, "Invalid page number" unless @page
+
   @sort = params.fetch("sort", "title")
 
   unless %w[title artist year].include?(@sort)
@@ -38,7 +72,11 @@ end
 
 get "/releases/:id" do
   browser = CollectionBrowser.new(DATABASE)
-  @release = browser.find(params[:id].to_i)
+
+  id = positive_integer(params[:id])
+  halt 404, "Release not found" unless id
+
+  @release = browser.find(id)
 
   halt 404, "Release not found" unless @release
 
@@ -52,7 +90,10 @@ end
 get "/artists/:id" do
   browser = CollectionBrowser.new(DATABASE)
 
-  @artist = browser.find_artist(params[:id].to_i)
+  id = positive_integer(params[:id])
+  halt 404, "Artist not found" unless id
+
+  @artist = browser.find_artist(id)
 
   halt 404, "Artist not found" unless @artist
 
@@ -66,7 +107,10 @@ end
 get "/groups/:id" do
   browser = CollectionBrowser.new(DATABASE)
 
-  @group = browser.find_group(params[:id].to_i)
+  id = positive_integer(params[:id])
+  halt 404, "Group not found" unless id
+
+  @group = browser.find_group(id)
 
   halt 404, "Group not found" unless @group
 
@@ -81,6 +125,9 @@ get "/search" do
   search = CollectionSearch.new(DATABASE)
 
   @query = params["q"].to_s.strip
+
+  halt 400, "Search query is too long (maximum 200 characters)" if @query.length > 200
+
   @search_type = params.fetch("type", "collection")
 
   unless %w[collection musician].include?(@search_type)

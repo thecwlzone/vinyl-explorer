@@ -5,8 +5,8 @@
     <p>Enter a search term to search your collection.</p>
   <% else %>
     <p>
-      Results for "<%= @query %>"
-      (<%= @results.length %> found)
+      Results for "<%= h(@query) %>"
+      (<%= h(@results.length) %> found)
     </p>
   <% end %>
 </section>
@@ -23,8 +23,8 @@
 
     <article class="collection-item">
       <h3>
-        <a href="/releases/<%= release_id %>">
-          <%= record["title"] %>
+        <a href="/releases/<%= h(release_id) %>">
+          <%= h(record["title"]) %>
         </a>
       </h3>
 
@@ -47,34 +47,32 @@
             <% tracks = group.map { |match| match["track_position"] }.compact.uniq %>
 
             <li>
-              <strong><%= match_type %>:</strong>
-              <%= matched_name %>
+              <strong><%= h(match_type) %>:</strong>
+              <%= h(matched_name) %>
 
               <% if credit_role && !credit_role.empty? %>
-                — <%= credit_role %>
+                — <%= h(credit_role) %>
               <% end %>
 
               <% if !tracks.empty? %>
                 (<%= tracks.length == 1 ? "Track" : "Tracks" %>
-                <%= tracks.join(", ") %>)
+                <%= h(tracks.join(", ")) %>)
               <% end %>
 
-              <small>[<%= credit_level %>]</small>
+              <small>[<%= h(credit_level) %>]</small>
             </li>
           <% end %>
         </ul>
       <% else %>
-
-
         <p class="artist">
-          <%= record["artists"] || "Unknown artist" %>
+          <%= h(record["artists"] || "Unknown artist") %>
         </p>
       <% end %>
 
       <p class="release-details">
-        <%= record["year"].to_i > 0 ? record["year"] : "Year unknown" %>
+        <%= h(record["year"].to_i > 0 ? record["year"] : "Year unknown") %>
         <% if record["label"] && !record["label"].empty? %>
-          &middot; <%= record["label"] %>
+          &middot; <%= h(record["label"]) %>
         <% end %>
       </p>
     </article>

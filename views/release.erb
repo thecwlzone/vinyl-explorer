@@ -1,5 +1,5 @@
 <section class="page-heading">
-  <h2><%= @release["title"] %></h2>
+  <h2><%= h(@release["title"]) %></h2>
 
   <% if @release_entities.empty? %>
     <div class="empty-state">
@@ -11,12 +11,12 @@
         <% if index > 0 %>, <% end %>
 
         <% if entity["entity_type"] == "artist" %>
-          <a href="/artists/<%= entity["entity_id"] %>">
-            <%= entity["entity_name"] %>
+          <a href="/artists/<%= h(entity["entity_id"]) %>">
+            <%= h(entity["entity_name"]) %>
           </a>
         <% else %>
-          <a href="/groups/<%= entity["entity_id"] %>">
-            <%= entity["entity_name"] %>
+          <a href="/groups/<%= h(entity["entity_id"]) %>">
+            <%= h(entity["entity_name"]) %>
           </a>
         <% end %>
       <% end %>
@@ -27,25 +27,25 @@
 <section class="release-details">
   <dl>
     <dt>Year</dt>
-    <dd><%= @release["year"].to_i > 0 ? @release["year"] : "Unknown" %></dd>
+    <dd><%= h(@release["year"].to_i > 0 ? @release["year"] : "Unknown") %></dd>
 
     <dt>Label</dt>
-    <dd><%= @release["label"] || "Unknown" %></dd>
+    <dd><%= h(@release["label"] || "Unknown") %></dd>
 
     <dt>Catalog number</dt>
-    <dd><%= @release["catalog_number"] || "Unknown" %></dd>
+    <dd><%= h(@release["catalog_number"] || "Unknown") %></dd>
 
     <dt>Format</dt>
-    <dd><%= @release["format"] || "Unknown" %></dd>
+    <dd><%= h(@release["format"] || "Unknown") %></dd>
 
     <dt>Country</dt>
-    <dd><%= @release["country"] || "Unknown" %></dd>
+    <dd><%= h(@release["country"] || "Unknown") %></dd>
 
     <dt>Genres</dt>
-    <dd><%= @release["genres"] || "Unknown" %></dd>
+    <dd><%= h(@release["genres"] || "Unknown") %></dd>
 
     <dt>Styles</dt>
-    <dd><%= @release["styles"] || "Unknown" %></dd>
+    <dd><%= h(@release["styles"] || "Unknown") %></dd>
   </dl>
 </section>
 
@@ -62,14 +62,14 @@
     <ul>
       <% release_credits.each do |credit| %>
         <li>
-        <% if credit["artist_id"] %>
-          <a href="/artists/<%= credit["artist_id"] %>">
-            <strong><%= credit["credited_name"] %></strong>
-          </a>
-        <% else %>
-          <strong><%= credit["credited_name"] %></strong>
-        <% end %>
-        — <%= credit["role"] || credit["description"] || "Unspecified role" %>
+          <% if credit["artist_id"] %>
+            <a href="/artists/<%= h(credit["artist_id"]) %>">
+              <strong><%= h(credit["credited_name"]) %></strong>
+            </a>
+          <% else %>
+            <strong><%= h(credit["credited_name"]) %></strong>
+          <% end %>
+          — <%= h(credit["role"] || credit["description"] || "Unspecified role") %>
         </li>
       <% end %>
     </ul>
@@ -79,19 +79,19 @@
     <h4>Track-level credits</h4>
 
     <% track_credits.group_by { |credit| credit["track_position"] }.each do |position, credits| %>
-      <h5>Track <%= position %></h5>
+      <h5>Track <%= h(position) %></h5>
 
       <ul>
         <% credits.each do |credit| %>
           <li>
-          <% if credit["artist_id"] %>
-            <a href="/artists/<%= credit["artist_id"] %>">
-              <strong><%= credit["credited_name"] %></strong>
-            </a>
-          <% else %>
-            <strong><%= credit["credited_name"] %></strong>
-          <% end %>
-— <%= credit["role"] || credit["description"] || "Unspecified role" %>
+            <% if credit["artist_id"] %>
+              <a href="/artists/<%= h(credit["artist_id"]) %>">
+                <strong><%= h(credit["credited_name"]) %></strong>
+              </a>
+            <% else %>
+              <strong><%= h(credit["credited_name"]) %></strong>
+            <% end %>
+            — <%= h(credit["role"] || credit["description"] || "Unspecified role") %>
           </li>
         <% end %>
       </ul>
@@ -107,7 +107,7 @@
 
 <section class="discogs-link">
   <a
-    href="https://www.discogs.com/release/<%= @release["discogs_release_id"] %>"
+    href="https://www.discogs.com/release/<%= h(@release["discogs_release_id"]) %>"
     target="_blank"
     rel="noopener noreferrer"
   >
