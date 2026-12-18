@@ -5,6 +5,8 @@ require "sinatra"
 require "sqlite3"
 require_relative "lib/services/collection_browser"
 require_relative "lib/services/collection_search"
+set :bind, "127.0.0.1"
+set :port, 4567
 
 database_path = File.expand_path("db/vinyl.sqlite3", __dir__)
 

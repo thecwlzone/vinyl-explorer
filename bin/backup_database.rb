@@ -38,6 +38,20 @@ unless File.file?(backup_path) && File.size(backup_path).positive?
   abort "Backup failed: no valid backup file was created."
 end
 
+verification_db = SQLite3::Database.new(backup_path)
+
+begin
+  integrity_result = verification_db.get_first_value(
+    "PRAGMA integrity_check;"
+  )
+ensure
+  verification_db.close
+end
+
+unless integrity_result == "ok"
+  abort "Backup verification failed: #{integrity_result}"
+end
+
 puts "Database backup completed."
 puts "Location: #{backup_path}"
 puts "Size:     #{File.size(backup_path)} bytes"

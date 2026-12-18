@@ -99,6 +99,8 @@ export DISCOGS_TOKEN="your_discogs_token"
 
 The token should be kept private and must not be committed to the repository.
 
+For convenience, you may add the export command to your private shell configuration file (such as `~/.bashrc` or `~/.zshrc`) so the token is available in new terminal sessions. Never store the token in `mise.toml`, source code, README.md, or any other file tracked by Git.
+
 You will need to set this environment variable again in each new terminal session unless you configure it in your shell environment.
 
 ### API request handling
@@ -236,6 +238,8 @@ Start the application from the project directory:
 bundle exec ruby app.rb
 ```
 
+The application listens on `127.0.0.1` (localhost) on port `4567`. It is not exposed as a publicly accessible web service.
+
 Open the application in a browser:
 
 ```text
@@ -243,7 +247,6 @@ http://localhost:4567
 ```
 
 The browser interface provides:
-
 - Collection browsing.
 - Sorting by title, artist, and year.
 - Pagination of collection results.
@@ -252,13 +255,25 @@ The browser interface provides:
 - Artist detail pages.
 - Group detail pages.
 
-The application runs locally and is not a publicly hosted web service.
+To stop the application, press `Ctrl+C` in the terminal where it is running.
 
-The health endpoint can be used to check the application and database connection:
+### Health check
+
+The health endpoint checks the database connection by querying the collection and returns the current number of collection entries.
+
+Open:
 
 ```text
 http://localhost:4567/health
 ```
+
+A successful response looks like:
+
+```text
+Database connection OK. Collection entries: <count>
+```
+
+The collection count will change as releases are added or removed.
 
 ## Searching the collection
 
@@ -309,6 +324,52 @@ bundle exec ruby bin/backup_database.rb
 The utility creates a timestamped backup in the `backups/` directory and verifies the backup database.
 
 Database files and backups are excluded from Git by `.gitignore`.
+
+### Restoring a database backup
+
+If the database becomes corrupted or needs to be restored from a backup:
+
+1. Stop the Sinatra application.
+2. Preserve the current database before restoring, if it exists:
+
+   ```bash
+   if [ -f db/vinyl.sqlite3 ]; then
+     cp db/vinyl.sqlite3 "backups/vinyl_before_restore_$(date +%Y%m%d_%H%M%S).sqlite3"
+   fi
+   ```
+   ```
+3. Identify the backup you want to restore from the `backups/` directory.
+4. Verify the backup before restoring it:
+
+   ```bash
+   sqlite3 backups/vinyl_YYYYMMDD_HHMMSS.sqlite3 "PRAGMA integrity_check;"
+   ```
+
+   The expected result is `ok`.
+
+5. Restore the backup:
+
+   ```bash
+   cp backups/vinyl_YYYYMMDD_HHMMSS.sqlite3 db/vinyl.sqlite3
+   ```
+
+6. Verify the restored database:
+
+   ```bash
+   sqlite3 db/vinyl.sqlite3 "PRAGMA integrity_check;"
+   ```
+
+   The expected result is `ok`.
+
+7. Restart the application and check:
+
+   ```text
+   http://localhost:4567/health
+   ```
+
+   Confirm that the database connection succeeds and the collection count is correct.
+
+Keep the pre-restoration database copy until the restored application has been verified.
 
 ### Collection source-key migration
 
